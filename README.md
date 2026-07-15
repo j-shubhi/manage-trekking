@@ -54,14 +54,14 @@ The server runs on **`http://127.0.0.1:5000`**.
 * *Can approve guides, blacklist/whitelist accounts, assign guides to treks, manage routes, and view system bookings ledger.*
 
 ### 2. Trek Staff (Guides)
-* **Username**: `john_guide` | **Password**: `staff123` (Approved)
-* **Username**: `sarah_alpine` | **Password**: `staff123` (Approved)
-* **Username**: `david_hiker` | **Password**: `staff123` (Pending Admin Approval)
+* **Username**: `amit_guide` | **Password**: `staff123` (Approved)
+* **Username**: `priya_guide` | **Password**: `staff123` (Approved)
+* **Username**: `rajesh_guide` | **Password**: `staff123` (Pending Admin Approval)
 
 ### 3. Trekkers (Participants)
-* **Username**: `alex_trek` | **Password**: `trek123` (Active)
-* **Username**: `emma_wander` | **Password**: `trek123` (Active)
-* **Username**: `troublemaker` | **Password**: `trek123` (Blacklisted/Suspended)
+* **Username**: `arjun_trek` | **Password**: `trek123` (Active)
+* **Username**: `divya_trek` | **Password**: `trek123` (Active)
+* **Username**: `rohit_blocked` | **Password**: `trek123` (Blacklisted/Suspended)
 
 ---
 

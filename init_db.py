@@ -27,34 +27,34 @@ def initialize_database():
             # Seed staff members
             print("Seeding staff users...")
             staff1 = User(
-                username='john_guide',
-                email='john@guide.com',
+                username='amit_guide',
+                email='amit@guide.com',
                 role='staff',
                 is_approved=True,
                 is_blacklisted=False,
-                contact_details='Phone: +1-555-0101, Cert: Wilderness First Responder'
+                contact_details='Phone: +91-9876543210, Cert: Wilderness First Responder'
             )
             staff1.set_password('staff123')
             db.session.add(staff1)
 
             staff2 = User(
-                username='sarah_alpine',
-                email='sarah@guide.com',
+                username='priya_guide',
+                email='priya@guide.com',
                 role='staff',
                 is_approved=True,
                 is_blacklisted=False,
-                contact_details='Phone: +1-555-0102, Cert: Mount Guide Level 2'
+                contact_details='Phone: +91-9876543211, Cert: Mount Guide Level 2'
             )
             staff2.set_password('staff123')
             db.session.add(staff2)
 
             staff3 = User(
-                username='david_hiker',
-                email='david@guide.com',
+                username='rajesh_guide',
+                email='rajesh@guide.com',
                 role='staff',
                 is_approved=False,  # Needs approval
                 is_blacklisted=False,
-                contact_details='Phone: +1-555-0103, Cert: Basic Mountaineering'
+                contact_details='Phone: +91-9876543212, Cert: Basic Mountaineering'
             )
             staff3.set_password('staff123')
             db.session.add(staff3)
@@ -62,34 +62,34 @@ def initialize_database():
             # Seed trekkers
             print("Seeding trekkers...")
             trekker1 = User(
-                username='alex_trek',
-                email='alex@trekker.com',
+                username='arjun_trek',
+                email='arjun@trekker.com',
                 role='trekker',
                 is_approved=True,
                 is_blacklisted=False,
-                contact_details='Phone: +1-555-0201'
+                contact_details='Phone: +91-9998887770'
             )
             trekker1.set_password('trek123')
             db.session.add(trekker1)
 
             trekker2 = User(
-                username='emma_wander',
-                email='emma@trekker.com',
+                username='divya_trek',
+                email='divya@trekker.com',
                 role='trekker',
                 is_approved=True,
                 is_blacklisted=False,
-                contact_details='Phone: +1-555-0202'
+                contact_details='Phone: +91-9998887771'
             )
             trekker2.set_password('trek123')
             db.session.add(trekker2)
 
             trekker_blocked = User(
-                username='troublemaker',
-                email='bad@trekker.com',
+                username='rohit_blocked',
+                email='rohit@blocked.com',
                 role='trekker',
                 is_approved=True,
                 is_blacklisted=True,  # Blacklisted
-                contact_details='Phone: +1-555-0203'
+                contact_details='Phone: +91-9998887772'
             )
             trekker_blocked.set_password('trek123')
             db.session.add(trekker_blocked)
