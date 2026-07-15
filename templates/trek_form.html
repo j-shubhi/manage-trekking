@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ action }} Trek Route | TrekSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="custom-card shadow-lg">
+            <div class="d-flex align-items-center justify-content-between mb-4 border-bottom border-secondary pb-3">
+                <h2 class="h3 fw-bold mb-0">
+                    <i class="fa-solid {% if action == 'Create' %}fa-plus{% else %}fa-pen-to-square{% endif %} text-primary me-3"></i>
+                    {{ action }} Trek Route
+                </h2>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm btn-secondary-custom"><i class="fa-solid fa-arrow-left me-2"></i>Back to Admin</a>
+            </div>
+            
+            <form method="POST" action="{% if action == 'Create' %}{{ url_for('create_trek') }}{% else %}{{ url_for('edit_trek', trek_id=trek.id) }}{% endif %}" onsubmit="return validateTrekForm()">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="name" class="form-label">Trek Name</label>
+                        <input type="text" name="name" id="name" class="form-control" value="{{ trek.name if trek else '' }}" required placeholder="e.g., Valley of Flowers">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="location" class="form-label">Location</label>
+                        <input type="text" name="location" id="location" class="form-control" value="{{ trek.location if trek else '' }}" required placeholder="e.g., Uttarakhand, India">
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="difficulty" class="form-label">Difficulty</label>
+                        <select name="difficulty" id="difficulty" class="form-select" required>
+                            <option value="Easy" {% if trek and trek.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                            <option value="Moderate" {% if trek and trek.difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                            <option value="Hard" {% if trek and trek.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="duration" class="form-label">Duration (Days)</label>
+                        <input type="number" name="duration" id="duration" class="form-control" value="{{ trek.duration if trek else '1' }}" min="1" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="max_slots" class="form-label">Maximum Slots</label>
+                        <input type="number" name="max_slots" id="max_slots" class="form-control" value="{{ trek.max_slots if trek else '10' }}" min="1" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="assigned_staff_id" class="form-label">Assign Trek Staff Guide</label>
+                        <select name="assigned_staff_id" id="assigned_staff_id" class="form-select">
+                            <option value="">-- No Guide Assigned --</option>
+                            {% for staff in staff_members %}
+                                <option value="{{ staff.id }}" {% if trek and trek.assigned_staff_id == staff.id %}selected{% endif %}>{{ staff.username }} ({{ staff.email }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="status" class="form-label">Status</label>
+                        <select name="status" id="status" class="form-select" required>
+                            <option value="Pending" {% if trek and trek.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="Approved" {% if trek and trek.status == 'Approved' %}selected{% endif %}>Approved</option>
+                            <option value="Open" {% if trek and trek.status == 'Open' %}selected{% endif %}>Open</option>
+                            <option value="Closed" {% if trek and trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                            <option value="Completed" {% if trek and trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="start_date" class="form-label">Start Date</label>
+                        <input type="date" name="start_date" id="start_date" class="form-control" value="{{ trek.start_date if trek else '' }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="end_date" class="form-label">End Date</label>
+                        <input type="date" name="end_date" id="end_date" class="form-control" value="{{ trek.end_date if trek else '' }}" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label for="price" class="form-label">Price ($ USD)</label>
+                        <input type="number" name="price" id="price" class="form-control" step="0.01" value="{{ trek.price if trek else '0.00' }}" min="0" required placeholder="0.00">
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="description" class="form-label">Trek Description</label>
+                        <textarea name="description" id="description" class="form-control" rows="4" placeholder="Describe the trail details, scenic highlights, or equipment required...">{{ trek.description if trek else '' }}</textarea>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-3 mt-4">
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary-custom">Cancel</a>
+                    <button type="submit" class="btn btn-primary-custom">{% if action == 'Create' %}Create Trek{% else %}Save Changes{% endif %}</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function validateTrekForm() {
+        const start = new Date(document.getElementById('start_date').value);
+        const end = new Date(document.getElementById('end_date').value);
+        const duration = parseInt(document.getElementById('duration').value);
+        
+        if (end < start) {
+            alert("End Date cannot be before Start Date.");
+            return false;
+        }
+        
+        // Calculate date difference in days
+        const diffTime = Math.abs(end - start);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // inclusive
+        
+        if (duration > diffDays) {
+            alert(`The duration (${duration} days) cannot be greater than the dates range (${diffDays} days).`);
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

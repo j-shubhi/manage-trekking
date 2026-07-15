@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile | TrekSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="custom-card shadow-lg">
+            <div class="d-flex align-items-center justify-content-between mb-4 border-bottom border-secondary pb-3">
+                <h2 class="h3 fw-bold mb-0"><i class="fa-solid fa-user-gear text-primary me-3"></i>Manage Profile</h2>
+                <span class="badge bg-secondary text-uppercase py-2 px-3">{{ current_user.role }}</span>
+            </div>
+            
+            <form method="POST" action="{{ url_for('profile') }}" onsubmit="return validateProfileForm()">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label">Username</label>
+                        <input type="text" class="form-control bg-dark border-secondary text-muted" value="{{ current_user.username }}" readonly disabled>
+                        <div class="form-text small text-secondary">Username cannot be changed.</div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" name="email" id="email" class="form-control" value="{{ current_user.email }}" required>
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="contact_details" class="form-label">Contact / Guiding Information</label>
+                        <textarea name="contact_details" id="contact_details" class="form-control" rows="3" required>{{ current_user.contact_details or '' }}</textarea>
+                        <div class="form-text small text-secondary">Keep your contact number and information updated so guides or admins can reach you.</div>
+                    </div>
+                    
+                    <div class="col-12 border-top border-secondary pt-3 mt-4">
+                        <h4 class="h5 fw-bold mb-3"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Change Password</h4>
+                        <p class="text-secondary small mb-3">Leave blank if you do not wish to change your password.</p>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">New Password</label>
+                        <input type="password" name="password" id="password" class="form-control" placeholder="New password">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label">Confirm New Password</label>
+                        <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="Retype new password">
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-3 mt-5">
+                    <a href="{{ url_for('dashboard_redirect') }}" class="btn btn-secondary-custom">Cancel</a>
+                    <button type="submit" class="btn btn-primary-custom">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function validateProfileForm() {
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm_password').value;
+        
+        if (password) {
+            if (password.length < 6) {
+                alert("New password must be at least 6 characters long.");
+                return false;
+            }
+            if (password !== confirm) {
+                alert("Passwords do not match.");
+                return false;
+            }
+        }
+        return true;
+    }
+</script>
+{% endblock %}

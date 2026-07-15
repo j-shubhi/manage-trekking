@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}My Dashboard | TrekSync{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="fw-bold mb-1">My Trekker Dashboard</h1>
+            <p class="text-secondary mb-0">Plan, track, and review your mountain expeditions.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('profile') }}" class="btn btn-secondary-custom"><i class="fa-solid fa-user-gear me-2 text-primary"></i>My Profile</a>
+        </div>
+    </div>
+</div>
+
+<!-- Booked Treks / History Section -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="h4 fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>My Bookings & History</h2>
+        
+        {% if bookings %}
+            <div class="custom-table-container">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Trek Name</th>
+                            <th>Location</th>
+                            <th>Dates</th>
+                            <th>Duration</th>
+                            <th>Booking Date</th>
+                            <th>Status</th>
+                            <th>Guide Assigned</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-white">{{ booking.trek.name }}</div>
+                                </td>
+                                <td>{{ booking.trek.location }}</td>
+                                <td>{{ format_date(booking.trek.start_date) }} &mdash; {{ format_date(booking.trek.end_date) }}</td>
+                                <td>{{ booking.trek.duration }} Days</td>
+                                <td>{{ format_date(booking.booking_date) }}</td>
+                                <td>
+                                    <span class="badge {% if booking.status == 'Booked' %}status-open{% elif booking.status == 'Completed' %}status-completed{% else %}status-closed{% endif %} py-1.5 px-3">
+                                        {{ booking.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if booking.trek.assigned_staff %}
+                                        <div class="small">
+                                            <div class="text-white">{{ booking.trek.assigned_staff.username }}</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">{{ booking.trek.assigned_staff.contact_details }}</div>
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">TBA</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.status == 'Booked' and booking.trek.status == 'Open' %}
+                                        <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="fa-solid fa-ban me-1"></i>Cancel
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="text-muted small">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="custom-card text-center py-4 mb-4">
+                <p class="text-secondary mb-0">You have no active or past bookings. Find your first trek route below!</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Browse & Filter Section -->
+<div class="row pt-4 border-top border-secondary">
+    <div class="col-12 mb-4 d-flex justify-content-between align-items-center">
+        <h2 class="h4 fw-bold mb-0"><i class="fa-solid fa-compass text-primary me-2"></i>Book New Adventure</h2>
+        <span class="text-secondary small">{{ available_treks|length }} available treks</span>
+    </div>
+    
+    <!-- Filter Box -->
+    <div class="col-12 mb-4">
+        <div class="custom-card py-3">
+            <form method="GET" action="{{ url_for('user_dashboard') }}" class="row g-2 justify-content-between align-items-center">
+                <div class="col-md-4">
+                    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search trek name...">
+                </div>
+                <div class="col-md-3">
+                    <select name="difficulty" class="form-select form-select-sm">
+                        <option value="">All Difficulties</option>
+                        <option value="Easy" {% if difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                        <option value="Moderate" {% if difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                        <option value="Hard" {% if difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" name="location" value="{{ location }}" class="form-control form-control-sm" placeholder="Location filter...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-sm btn-primary-custom w-100"><i class="fa-solid fa-filter me-2"></i>Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Available Treks Grid -->
+    {% if available_treks %}
+        {% for trek in available_treks %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="custom-card h-100 d-flex flex-column" style="background: rgba(30, 41, 59, 0.4);">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h3 class="card-title h5 mb-0">{{ trek.name }}</h3>
+                        <span class="badge {% if trek.difficulty == 'Easy' %}badge-easy{% elif trek.difficulty == 'Moderate' %}badge-moderate{% else %}badge-hard{% endif %} px-2 py-1">
+                            {{ trek.difficulty }}
+                        </span>
+                    </div>
+                    
+                    <p class="text-secondary small mb-2"><i class="fa-solid fa-location-dot text-primary me-2"></i>{{ trek.location }}</p>
+                    <p class="text-light opacity-75 small mb-3 flex-grow-1">{{ trek.description or "No description available." }}</p>
+                    
+                    <div class="border-top border-secondary pt-3 mt-auto">
+                        <div class="row g-2 mb-3 text-secondary small">
+                            <div class="col-6"><i class="fa-regular fa-calendar me-2"></i>{{ format_date(trek.start_date) }}</div>
+                            <div class="col-6 text-end"><i class="fa-regular fa-clock me-2"></i>{{ trek.duration }} Days</div>
+                            <div class="col-6"><i class="fa-solid fa-users me-2"></i>{{ trek.available_slots }} / {{ trek.max_slots }} Slots</div>
+                            <div class="col-6 text-end text-white fw-bold">${{ trek.price }}</div>
+                        </div>
+                        
+                        {% set booked = namespace(val=false) %}
+                        {% for booking in bookings %}
+                            {% if booking.trek_id == trek.id and booking.status == 'Booked' %}
+                                {% set booked.val = true %}
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if booked.val %}
+                            <button class="btn btn-secondary-custom w-100" disabled><i class="fa-solid fa-check text-success me-2"></i>Booked</button>
+                        {% elif trek.available_slots <= 0 %}
+                            <button class="btn btn-secondary-custom w-100" disabled>Fully Booked</button>
+                        {% else %}
+                            <form method="POST" action="{{ url_for('book_trek', trek_id=trek.id) }}">
+                                <button type="submit" class="btn btn-primary-custom w-100">Book Trek</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12 text-center py-5">
+            <p class="text-secondary small">No matching open treks available at this time.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

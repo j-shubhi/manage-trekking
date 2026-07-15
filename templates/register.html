@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Register | TrekSync{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 auth-container" style="max-width: 540px;">
+        <div class="custom-card shadow-lg">
+            <div class="text-center mb-4">
+                <i class="fa-solid fa-user-plus fa-3x text-primary mb-3"></i>
+                <h2 class="h3 fw-bold">Create an Account</h2>
+                <p class="text-secondary small">Join TrekSync as a Trekker or Trek Guide Staff</p>
+            </div>
+            
+            <form method="POST" action="{{ url_for('register') }}" onsubmit="return validateForm()">
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" name="username" id="username" class="form-control" required placeholder="Choose a username">
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" name="email" id="email" class="form-control" required placeholder="name@example.com">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" name="password" id="password" class="form-control" required placeholder="Minimum 6 characters">
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label">Confirm Password</label>
+                        <input type="password" name="confirm_password" id="confirm_password" class="form-control" required placeholder="Retype password">
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label for="role" class="form-label">Register As</label>
+                        <select name="role" id="role" class="form-select" onchange="toggleContactHelp()" required>
+                            <option value="trekker">Trekker (Participant)</option>
+                            <option value="staff">Trek Staff (Guide/Coordinator)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label for="contact_details" class="form-label">Contact Details / Qualifications</label>
+                        <textarea name="contact_details" id="contact_details" class="form-control" rows="2" required placeholder="Provide phone number, experience level, or certifications..."></textarea>
+                        <div id="contactHelp" class="form-text text-secondary small mt-1">
+                            Trekkers: Please provide an emergency contact number.
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary-custom w-100 py-2.5 mb-3">Register Now</button>
+                </div>
+            </form>
+            
+            <div class="text-center mt-2">
+                <p class="text-secondary small mb-0">Already registered? <a href="{{ url_for('login') }}" class="text-primary fw-semibold text-decoration-none">Sign In here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleContactHelp() {
+        const role = document.getElementById('role').value;
+        const helpText = document.getElementById('contactHelp');
+        const contactField = document.getElementById('contact_details');
+        
+        if (role === 'staff') {
+            helpText.innerText = "Trek Staff: Include your contact number, guiding credentials, and experience. Subject to Admin approval.";
+            contactField.placeholder = "e.g., Phone: +1234567, Certs: WFR, 5 years glacier hiking experience...";
+        } else {
+            helpText.innerText = "Trekkers: Please provide an emergency contact number.";
+            contactField.placeholder = "Provide phone number or emergency contact...";
+        }
+    }
+    
+    function validateForm() {
+        const password = document.getElementById('password').value;
+        const confirm = document.getElementById('confirm_password').value;
+        
+        if (password.length < 6) {
+            alert("Password must be at least 6 characters long.");
+            return false;
+        }
+        
+        if (password !== confirm) {
+            alert("Passwords do not match.");
+            return false;
+        }
+        return true;
+    }
+    // Run initially to set helper
+    toggleContactHelp();
+</script>
+{% endblock %}
